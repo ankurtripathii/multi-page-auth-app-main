@@ -49,4 +49,4 @@ Built with **Vite + React 19 + React Router v6**.
 ## Getting Started
 
 
-vercel:- multi-page-auth-app-chi.vercel.app
+vercel:- https://multi-page-auth-app-chi.vercel.app/
