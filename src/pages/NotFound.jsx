@@ -1,10 +1,20 @@
 import { Link } from "react-router-dom";
 
-const NotFound = () => (
-  <div>
-    <h1>404 – Page Not Found</h1>
-    <Link to="/">Go Home</Link>
-  </div>
-);
+export default function NotFound() {
+  return (
+    <section className="not-found">
+      <h1>404</h1>
 
-export default NotFound;
+      <h2>Page Not Found</h2>
+
+      <p>
+        Sorry, the page you're looking for
+        doesn't exist.
+      </p>
+
+      <Link to="/">
+        ← Back to Home
+      </Link>
+    </section>
+  );
+}

@@ -1,29 +1,70 @@
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter, Routes, Route } from "react-router-dom";
-import { AuthProvider } from "../context/AuthContext";
+import {
+  render,
+  screen,
+} from "@testing-library/react";
+
+import {
+  MemoryRouter,
+  Routes,
+  Route,
+} from "react-router-dom";
+
 import ProtectedRoute from "./ProtectedRoute";
+import { AuthProvider } from "../context/AuthContext";
 
-const TestComponent = () => <div>Protected Content</div>;
-
-test("redirects unauthenticated users to login", () => {
-  render(
+function renderProtectedRoute() {
+  return render(
     <AuthProvider>
-      <MemoryRouter initialEntries={["/protected"]}>
+      <MemoryRouter initialEntries={["/dashboard"]}>
         <Routes>
           <Route
-            path="/protected"
+            path="/dashboard"
             element={
               <ProtectedRoute>
-                <TestComponent />
+                <h1>Dashboard</h1>
               </ProtectedRoute>
             }
           />
-          <Route path="/login" element={<div>Login Page</div>} />
+
+          <Route
+            path="/login"
+            element={
+              <h1>Login Page</h1>
+            }
+          />
         </Routes>
       </MemoryRouter>
     </AuthProvider>
   );
+}
 
-  expect(screen.getByText("Login Page")).toBeInTheDocument();
-  expect(screen.queryByText("Protected Content")).not.toBeInTheDocument();
+describe("ProtectedRoute", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  test("redirects unauthenticated users", async () => {
+    renderProtectedRoute();
+
+    expect(
+      await screen.findByText("Login Page")
+    ).toBeInTheDocument();
+  });
+
+  test("allows authenticated users", async () => {
+    localStorage.setItem(
+      "authUser",
+      JSON.stringify({
+        id: "john",
+        name: "john",
+        email: "john@example.com",
+      })
+    );
+
+    renderProtectedRoute();
+
+    expect(
+      await screen.findByText("Dashboard")
+    ).toBeInTheDocument();
+  });
 });

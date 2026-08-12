@@ -1,16 +1,35 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
-const Order = () => {
+export default function Order() {
   const { orderId } = useParams();
 
   return (
-    <div>
+    <section className="page-card">
       <h1>Order Details</h1>
-      <p>Order ID: <strong>{orderId}</strong></p>
-      <p>Status: Shipped</p>
-      <p>Total: $99.99</p>
-    </div>
-  );
-};
 
-export default Order;
+      <div className="order-card">
+        <p>
+          <strong>Order ID:</strong>{" "}
+          {orderId}
+        </p>
+
+        <p>
+          <strong>Status:</strong> Shipped
+        </p>
+
+        <p>
+          <strong>Total:</strong> $99.99
+        </p>
+
+        <p>
+          <strong>Estimated Delivery:</strong>{" "}
+          3–5 business days
+        </p>
+      </div>
+
+      <Link to="/dashboard">
+        ← Back to Dashboard
+      </Link>
+    </section>
+  );
+}

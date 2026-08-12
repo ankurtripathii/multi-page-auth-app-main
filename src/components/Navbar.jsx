@@ -1,47 +1,81 @@
-import { NavLink, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-// import "./Navbar.css"; // optional styling
+import {
+  NavLink,
+  useNavigate,
+} from "react-router-dom";
 
-const Navbar = () => {
+import { useAuth } from "../context/AuthContext";
+
+export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  const getNavClass = ({ isActive }) =>
+    `nav-link ${isActive ? "active" : ""}`;
+
   const handleLogout = () => {
     logout();
-    navigate("/login");
+    navigate("/login", { replace: true });
   };
 
   return (
     <nav className="navbar">
-      <NavLink to="/" end className={({ isActive }) => (isActive ? "active" : "")}>
-        Home
-      </NavLink>
-      <NavLink to="/about" className={({ isActive }) => (isActive ? "active" : "")}>
-        About
-      </NavLink>
+      <div className="navbar-brand">
+        <NavLink to="/" end className="brand-link">
+          AuthApp
+        </NavLink>
+      </div>
 
-      {user ? (
-        <>
-          <NavLink to="/dashboard" className={({ isActive }) => (isActive ? "active" : "")}>
-            Dashboard
-          </NavLink>
-          <NavLink to={`/profile/${user.name}`} className={({ isActive }) => (isActive ? "active" : "")}>
-            Profile
-          </NavLink>
-          <button onClick={handleLogout}>Logout</button>
-        </>
-      ) : (
-        <>
-          <NavLink to="/login" className={({ isActive }) => (isActive ? "active" : "")}>
-            Login
-          </NavLink>
-          <NavLink to="/signup" className={({ isActive }) => (isActive ? "active" : "")}>
-            Signup
-          </NavLink>
-        </>
-      )}
+      <div className="navbar-links">
+        <NavLink to="/" end className={getNavClass}>
+          Home
+        </NavLink>
+
+        <NavLink to="/about" className={getNavClass}>
+          About
+        </NavLink>
+
+        {user ? (
+          <>
+            <NavLink
+              to="/dashboard"
+              className={getNavClass}
+            >
+              Dashboard
+            </NavLink>
+
+            <NavLink
+              to={`/profile/${user.id}`}
+              className={getNavClass}
+            >
+              Profile
+            </NavLink>
+
+            <button
+              type="button"
+              className="logout-button"
+              onClick={handleLogout}
+            >
+              Logout
+            </button>
+          </>
+        ) : (
+          <>
+            <NavLink
+              to="/login"
+              className={getNavClass}
+            >
+              Login
+            </NavLink>
+
+            <NavLink
+              to="/signup"
+              className={getNavClass}
+            >
+              Signup
+            </NavLink>
+          </>
+        )}
+      </div>
     </nav>
   );
-};
-
-export default Navbar;
+}

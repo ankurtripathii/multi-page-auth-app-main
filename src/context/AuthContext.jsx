@@ -1,55 +1,123 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
 const AuthContext = createContext(null);
 
-export const AuthProvider = ({ children }) => {
+const STORAGE_KEY = "authUser";
+
+export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Persist session
+  // Restore session
   useEffect(() => {
-    const stored = localStorage.getItem("authUser");
-    if (stored) {
-      setUser(JSON.parse(stored));
+    try {
+      const storedUser = localStorage.getItem(STORAGE_KEY);
+
+      if (storedUser) {
+        setUser(JSON.parse(storedUser));
+      }
+    } catch (error) {
+      console.error("Failed to restore session:", error);
+      localStorage.removeItem(STORAGE_KEY);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }, []);
 
   const login = (email, password) => {
-    // Fake authentication – in real apps call an API
-    if (email && password.length >= 6) {
-      const userData = { email, name: email.split("@")[0] };
-      setUser(userData);
-      localStorage.setItem("authUser", JSON.stringify(userData));
-      return { success: true };
+    if (!email || !password) {
+      return {
+        success: false,
+        message: "Email and password are required.",
+      };
     }
-    return { success: false, message: "Invalid credentials" };
+
+    if (password.length < 6) {
+      return {
+        success: false,
+        message: "Password must be at least 6 characters.",
+      };
+    }
+
+    const userData = {
+      id: email.toLowerCase().replace(/[^a-z0-9]/g, "-"),
+      name: email.split("@")[0],
+      email: email.toLowerCase(),
+    };
+
+    setUser(userData);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
+
+    return {
+      success: true,
+      user: userData,
+    };
   };
 
   const signup = (email, password) => {
-    if (email && password.length >= 6) {
-      const userData = { email, name: email.split("@")[0] };
-      setUser(userData);
-      localStorage.setItem("authUser", JSON.stringify(userData));
-      return { success: true };
+    if (!email || !password) {
+      return {
+        success: false,
+        message: "Email and password are required.",
+      };
     }
-    return { success: false, message: "Signup failed" };
+
+    if (password.length < 6) {
+      return {
+        success: false,
+        message: "Password must be at least 6 characters.",
+      };
+    }
+
+    const userData = {
+      id: email.toLowerCase().replace(/[^a-z0-9]/g, "-"),
+      name: email.split("@")[0],
+      email: email.toLowerCase(),
+    };
+
+    setUser(userData);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
+
+    return {
+      success: true,
+      user: userData,
+    };
   };
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem("authUser");
+    localStorage.removeItem(STORAGE_KEY);
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, signup, logout, loading }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        signup,
+        logout,
+        isAuthenticated: Boolean(user),
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
-};
+}
 
-export const useAuth = () => {
+export function useAuth() {
   const context = useContext(AuthContext);
-  if (!context) throw new Error("useAuth must be used inside AuthProvider");
+
+  if (!context) {
+    throw new Error(
+      "useAuth must be used inside an AuthProvider"
+    );
+  }
+
   return context;
-};
+}

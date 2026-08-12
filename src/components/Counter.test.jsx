@@ -1,35 +1,93 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import {
+  render,
+  screen,
+} from "@testing-library/react";
+
+import userEvent from "@testing-library/user-event";
+
 import Counter from "./Counter";
 
-describe("Counter Component", () => {
-  test("renders initial count of 0", () => {
+describe("Counter", () => {
+  test("renders initial count", () => {
     render(<Counter />);
-    expect(screen.getByText(/Counter: 0/i)).toBeInTheDocument();
+
+    expect(
+      screen.getByText("Counter: 0")
+    ).toBeInTheDocument();
   });
 
-  test("increments the count", () => {
+  test("increments counter", async () => {
+    const user = userEvent.setup();
+
     render(<Counter />);
-    fireEvent.click(screen.getByText("Increment"));
-    expect(screen.getByText(/Counter: 1/i)).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Increment",
+      })
+    );
+
+    expect(
+      screen.getByText("Counter: 1")
+    ).toBeInTheDocument();
   });
 
-  test("decrements the count", () => {
-    render(<Counter />);
-    fireEvent.click(screen.getByText("Increment"));
-    fireEvent.click(screen.getByText("Decrement"));
-    expect(screen.getByText(/Counter: 0/i)).toBeInTheDocument();
+  test("decrements counter", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Counter initialValue={1} />
+    );
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Decrement",
+      })
+    );
+
+    expect(
+      screen.getByText("Counter: 0")
+    ).toBeInTheDocument();
   });
 
-  test("does not go below 0", () => {
+  test("does not go below minimum", async () => {
+    const user = userEvent.setup();
+
     render(<Counter />);
-    fireEvent.click(screen.getByText("Decrement"));
-    expect(screen.getByText(/Counter: 0/i)).toBeInTheDocument();
+
+    const decrementButton =
+      screen.getByRole("button", {
+        name: "Decrement",
+      });
+
+    expect(decrementButton).toBeDisabled();
+
+    await user.click(decrementButton);
+
+    expect(
+      screen.getByText("Counter: 0")
+    ).toBeInTheDocument();
   });
 
-  test("respects max limit", () => {
-    render(<Counter max={2} />);
-    fireEvent.click(screen.getByText("Increment"));
-    fireEvent.click(screen.getByText("Increment"));
-    expect(screen.getByText("Increment")).toBeDisabled();
+  test("does not exceed maximum", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Counter max={2} />
+    );
+
+    const incrementButton =
+      screen.getByRole("button", {
+        name: "Increment",
+      });
+
+    await user.click(incrementButton);
+    await user.click(incrementButton);
+
+    expect(
+      screen.getByText("Counter: 2")
+    ).toBeInTheDocument();
+
+    expect(incrementButton).toBeDisabled();
   });
 });

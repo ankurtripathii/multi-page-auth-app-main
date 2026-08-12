@@ -1,21 +1,50 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-const Profile = () => {
+export default function Profile() {
   const { userId } = useParams();
   const { user } = useAuth();
 
-  return (
-    <div>
-      <h1>User Profile</h1>
-      <p>
-        Viewing profile for: <strong>{userId}</strong>
-      </p>
-      {user && user.name === userId && (
-        <p>This is your own profile. Email: {user.email}</p>
-      )}
-    </div>
-  );
-};
+  const isOwnProfile = user?.id === userId;
 
-export default Profile;
+  return (
+    <section className="page-card">
+      <h1>User Profile</h1>
+
+      <div className="profile-card">
+        <div className="avatar">
+          {user?.name?.charAt(0).toUpperCase()}
+        </div>
+
+        <h2>
+          {isOwnProfile
+            ? user.name
+            : userId}
+        </h2>
+
+        {isOwnProfile ? (
+          <>
+            <p>
+              <strong>Email:</strong>{" "}
+              {user.email}
+            </p>
+
+            <p>
+              <strong>User ID:</strong>{" "}
+              {user.id}
+            </p>
+          </>
+        ) : (
+          <p>
+            Viewing the profile of user{" "}
+            <strong>{userId}</strong>.
+          </p>
+        )}
+      </div>
+
+      <Link to="/dashboard">
+        ← Back to Dashboard
+      </Link>
+    </section>
+  );
+}
